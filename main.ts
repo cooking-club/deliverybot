@@ -6,6 +6,8 @@ const TOKEN = process.env.TOKEN;
 if (TOKEN === undefined) throw Error("TOKEN must be provided!");
 const PORT = process.env.PORT;
 if (PORT === undefined) throw Error("PORT must be provided!");
+const CHAT_ID = process.env.CHAT_ID;
+if (CHAT_ID === undefined) throw Error("CHAT_ID must be provided!");
 
 const bot = new Bot(TOKEN);
 
@@ -13,28 +15,24 @@ const app = express();
 
 app.use(express.json());
 
-app.post("/github", (req, res) => {
+app.post("/github", async (req, res) => {
 	res.status(202).send("Accepted");
 
 	const githubEvent = req.headers["x-github-event"];
 
 	console.log(req.body);
 
-	if (githubEvent === "issues") {
-		const data = req.body;
-		const action = data.action;
-		if (action === "opened") {
-			console.log(`An issue was opened with this title: ${data.issue.title}`);
-		} else if (action === "closed") {
-			console.log(`An issue was closed by ${data.issue.user.login}`);
-		} else {
-			console.log(`Unhandled action for the issue event: ${action}`);
-		}
-	} else if (githubEvent === "ping") {
-		console.log("GitHub sent the ping event");
-	} else {
+	if (githubEvent !== "push") {
 		console.log(`Unhandled event: ${githubEvent}`);
+		return;
 	}
+
+	const data = req.body;
+
+	await bot.api.sendMessage(CHAT_ID, `\`\`\`${JSON.stringify(data)}\`\`\``, {
+		disable_notification: true,
+		parse_mode: "MarkdownV2",
+	});
 });
 
 app.listen(PORT, () => console.log(`Server is running on :${PORT}`));
