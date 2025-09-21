@@ -1,6 +1,7 @@
 import express from "express";
 import { Bot } from "grammy";
-import "dotenv/config";
+
+if (process.env.NODE_ENV !== "production") require("dotenv").config();
 
 const TOKEN = process.env.TOKEN;
 if (TOKEN === undefined) throw Error("TOKEN must be provided!");
@@ -28,10 +29,25 @@ app.post("/github", async (req, res) => {
 	}
 
 	const data = req.body;
+	const owner = data.repository.owner.name;
+	const repository = data.repository.name;
+	const pusher = data.pusher.name;
+	const compare = data.compare;
+	const branch = data.ref.slice(11);
+	const commits = data.commits.map(
+		(c: any) => `\`${c.id.slice(0, 7)}\` ${c.message.replace("(", "\\(").replace(")", "\\)")} \\- ${c.author.name}`,
+	);
 
-	await bot.api.sendMessage(CHAT_ID, `\`\`\`${JSON.stringify(data)}\`\`\``, {
+	const template = `*${owner.replace("-", "\\-")}*
+[\\[${repository}:${branch}\\] ${commits.length} new commits](${compare})
+${commits.join("\n")}`;
+
+	await bot.api.sendMessage(CHAT_ID, template, {
 		disable_notification: true,
 		parse_mode: "MarkdownV2",
+		link_preview_options: {
+			is_disabled: true,
+		},
 	});
 });
 

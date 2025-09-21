@@ -2,10 +2,10 @@
   "name": "deliverybot",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "main.js",
   "scripts": {
     "dev": "ts-node main.ts",
-    "build": "tsc ."
+    "build": "tsc main.ts --esModuleInterop"
   },
   "keywords": [],
   "author": "",
