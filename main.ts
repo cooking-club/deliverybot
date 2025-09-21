@@ -39,7 +39,7 @@ app.post("/github", async (req, res) => {
 	);
 
 	const template = `*${owner.replace("-", "\\-")}*
-[\\[${repository}:${branch}\\] ${commits.length} new commits](${compare})
+[\\[${repository}:${branch.replace("-", "\\-")}\\] ${commits.length} new commits](${compare})
 ${commits.join("\n")}`;
 
 	await bot.api.sendMessage(CHAT_ID, template, {
